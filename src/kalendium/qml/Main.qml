@@ -25,6 +25,10 @@ Item {
     function two(n) { return String(Math.floor(n)).padStart(2, "0") }
     function span(s) { s = Math.max(0, s); const h = Math.floor(s / 3600); return (h ? h + ":" : "") + two(s / 60 % 60) + ":" + two(s % 60) }
     function fill(text, name, value) { return text.replace("{" + name + "}", value) }
+    function away(day) {  // how far from today
+        const n = Math.round((day - new Date(key(today) + "T12:00:00")) / 86400000)
+        return n === 0 ? t.day_today : n === 1 ? t.day_tomorrow : n === -1 ? t.day_yesterday : fill(n > 0 ? t.days_ahead : t.days_ago, "n", Math.abs(n))
+    }
     // The list of months: 0 is January 1970
     function monthIndex(d) { return (d.getFullYear() - 1970) * 12 + d.getMonth() }
     function tick() { now = new Date(); if (key(now) !== key(today)) today = now }
@@ -391,6 +395,7 @@ Item {
                     radius: 20; color: root.c.surface
                     readonly property var list: planner.notes[root.chosen] || []
                     Label { id: notesTitle; x: 18; y: 11; text: root.chosenDay.toLocaleDateString(root.locale, "d MMMM dddd"); font.pixelSize: 13; color: root.c.accent }
+                    Label { objectName: "away"; anchors { left: notesTitle.right; leftMargin: 6; baseline: notesTitle.baseline } dim: true; font.pixelSize: 13; text: "· " + root.away(root.chosenDay) }
                     Label { anchors { right: parent.right; rightMargin: 18; baseline: notesTitle.baseline } visible: notes.list.length === 0; dim: true; text: root.t.no_notes }
                     ListView {
                         anchors { top: notesTitle.bottom; topMargin: 5; left: parent.left; right: parent.right; leftMargin: 18; rightMargin: 10; bottom: box.top; bottomMargin: 6 }

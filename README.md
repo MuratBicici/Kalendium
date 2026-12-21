@@ -6,7 +6,7 @@ Months, notes for each day, a timer and a stopwatch. Part of the ium family; run
 - When the timer is up, Windows' alarm sounds for up to 30 seconds and a small card at the top of the screen offers five more minutes.
   It does not take the focus. If the computer was asleep or off at that moment, the card says so and nothing sounds.
 - The timer and the stopwatch go on when the program starts again.
-- The months scroll with the wheel. Dots under a day show its notes; click a day to read them and add more.
+- The months scroll with the wheel. Dots under a day show its notes; click a day to read them and add more. Next to it stands how far away the day is.
 - Keys: arrows move the chosen day, Page Up / Page Down the month, Home goes to today, Enter writes a note, Esc closes.
 
 Open it from its tray icon, with Ctrl+Alt+K, or with `kalendium --show` (`--here` opens it at the pointer).

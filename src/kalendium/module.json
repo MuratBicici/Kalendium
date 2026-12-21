@@ -1,7 +1,7 @@
 {
   "id": "kalendium",
   "name": "Kalendium",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "engine": "0.3.0",
   "update": "MuratBicici/Kalendium",
   "icon": "icon.png",

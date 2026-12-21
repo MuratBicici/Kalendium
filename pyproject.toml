@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kalendium"
-version = "0.2.0"
+version = "0.2.1"
 description = "Months, notes for each day, a timer and a stopwatch"
 readme = "README.md"
 license = "MIT"

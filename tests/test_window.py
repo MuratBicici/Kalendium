@@ -10,8 +10,8 @@ import textwrap
 def test_the_window_and_the_notice(tmp_path):
     script = tmp_path / "offscreen.py"
     script.write_text(textwrap.dedent("""
-        import json, time
-        from datetime import date
+        import json, os, time
+        from datetime import date, timedelta
         from pathlib import Path
         from PySide6.QtCore import QPointF, Qt, qInstallMessageHandler
         from PySide6.QtGui import QGuiApplication
@@ -51,7 +51,15 @@ def test_the_window_and_the_notice(tmp_path):
         click = lambda item: QTest.mouseClick(window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, at(item))
         result = {"clock": named("clock")[0].property("text"), "month": named("monthName")[0].property("text")}
 
+        shot = lambda name: window.grabWindow().save(str(Path(os.environ["IUM_SHOTS"]) / name)) if "IUM_SHOTS" in os.environ else None
         today = date.today()
+        away = {}
+        for days in (0, 1, -1, 9, -40):
+            root.setProperty("chosen", (today + timedelta(days=days)).isoformat())
+            away[days] = named("away")[0].property("text")
+            events(0.1)
+            shot(f"away{days}.png")
+        result["away"] = away
         target = today.replace(day=1 if today.day != 1 else 2).isoformat()
         click(named("day " + target)[0])
         result["chosen"] = root.property("chosen") == target
@@ -94,6 +102,7 @@ def test_the_window_and_the_notice(tmp_path):
     result = json.loads(done.stdout.strip().splitlines()[-1])
     assert result["warnings"] == [], result["warnings"]
     assert len(result["clock"]) == 5 and result["month"], result
+    assert result["away"] == {"0": "· bugün", "1": "· yarın", "-1": "· dün", "9": "· 9 gün sonra", "-40": "· 40 gün önce"}
     assert result["chosen"]
     assert list(result["notes"].values()) == [["Kalendium denemesi"]] and result["note_rows"] == 1
     assert result["timer"][:2] == [600, True] and result["timer"][2] in ("10:00", "09:59")
