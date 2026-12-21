@@ -1,0 +1,23 @@
+{
+  "_name": "Türkçe",
+  "timer": "Sayaç",
+  "stopwatch": "Kronometre",
+  "start": "Başlat",
+  "pause": "Duraklat",
+  "resume": "Devam et",
+  "lap": "Tur",
+  "reset": "Sıfırla",
+  "lap_n": "Tur {n}",
+  "laps_here": "Turlar burada görünür",
+  "ends_at": "bitiş {time}",
+  "use_wheel": "tekerlekle ayarla",
+  "minutes_short": "{n} dk",
+  "today": "Bugün",
+  "no_notes": "Not yok",
+  "add_note": "Bu güne not ekle…",
+  "timer_done": "{minutes} dakika doldu",
+  "timer_done_away": "{minutes} dakikalık sayaç sen yokken doldu ({time})",
+  "snooze": "+5 dk",
+  "ok": "Tamam",
+  "tray_open": "Aç"
+}

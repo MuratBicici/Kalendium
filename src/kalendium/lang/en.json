@@ -1,0 +1,23 @@
+{
+  "_name": "English",
+  "timer": "Timer",
+  "stopwatch": "Stopwatch",
+  "start": "Start",
+  "pause": "Pause",
+  "resume": "Resume",
+  "lap": "Lap",
+  "reset": "Reset",
+  "lap_n": "Lap {n}",
+  "laps_here": "Laps show up here",
+  "ends_at": "ends at {time}",
+  "use_wheel": "set it with the wheel",
+  "minutes_short": "{n} min",
+  "today": "Today",
+  "no_notes": "No notes",
+  "add_note": "Add a note to this day…",
+  "timer_done": "{minutes} minutes are up",
+  "timer_done_away": "The {minutes}-minute timer ended while you were away ({time})",
+  "snooze": "+5 min",
+  "ok": "OK",
+  "tray_open": "Open"
+}

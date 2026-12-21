@@ -1,0 +1,11 @@
+{
+  "id": "kalendium",
+  "name": "Kalendium",
+  "version": "0.1.0",
+  "engine": "0.2.2",
+  "icon": "icon.png",
+  "summary": { "en": "Months, notes for each day, a timer and a stopwatch", "tr": "Aylar, her güne notlar, sayaç ve kronometre" },
+  "commands": ["show", "here", "settings"],
+  "entry": "kalendium.main:Kalendium",
+  "bar": [{ "id": "clock", "qml": "qml/BarClock.qml", "capsule": "center", "order": 50 }]
+}
