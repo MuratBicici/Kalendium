@@ -59,7 +59,7 @@ Window {
             id: buttons
             spacing: 8
             anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
-            Button { objectName: "snooze"; text: i18n.t.snooze; onPressed: planner.snooze(300) }
+            Button { objectName: "snooze"; text: i18n.t.snooze_n.replace("{n}", settings.values.snooze); onPressed: planner.snooze(settings.values.snooze * 60) }
             Button { objectName: "ok"; text: i18n.t.ok; strong: true; onPressed: planner.silence() }
         }
     }

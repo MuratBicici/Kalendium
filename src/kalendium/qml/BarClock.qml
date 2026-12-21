@@ -19,7 +19,7 @@ Item {
         id: row
         anchors.centerIn: parent
         spacing: 8
-        Label { id: time; objectName: "time"; text: clock.now.toLocaleString(clock.locale, "ddd d MMM   HH:mm") }
+        Label { id: time; objectName: "time"; text: clock.now.toLocaleString(clock.locale, ({ full: "ddd d MMM   ", date: "d MMM   " }[settings.values.clock] || "") + (settings.values.seconds ? "HH:mm:ss" : "HH:mm")) }
         Rectangle {  // the timer: shows up while it runs, rings while it is up
             id: timer
             objectName: "timerLeft"

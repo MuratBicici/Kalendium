@@ -14,7 +14,7 @@ from .planner import Planner
 
 HERE = Path(__file__).resolve().parent
 WIDTH, HEIGHT = 820, 560
-CARD, SNOOZE = "kalendium/timer", 300  # the key of our card on Nuntium; five more minutes
+CARD = "kalendium/timer"  # the key of our card on Nuntium
 # The calendar this one replaces kept its notes here (the author's own YASB gallery). Read once, at the very first start; never written.
 OLD_NOTES = Path.home() / ".config" / "yasb" / "galeri" / "notlar.json"
 
@@ -29,14 +29,15 @@ def place(anchor: QRect, screen: QRect) -> tuple[QRect, dict]:
 
 
 class Kalendium(Module):
-    defaults: ClassVar[dict] = {"shortcut": "ctrl+alt+k"}
+    defaults: ClassVar[dict] = {"shortcut": "ctrl+alt+k", "week_start": "monday", "clock": "full", "seconds": False, "sound": True, "snooze": 5}
 
     def __init__(self, qt, manifest=None, folder=HERE, host=None, old_notes: Path = OLD_NOTES, now=None, sound=None) -> None:
         super().__init__(qt, manifest or Manifest.load(HERE / "module.json"), folder, host=host)
         extra = {k: v for k, v in (("now", now), ("sound", sound)) if v is not None}
+        extra["silent"] = lambda: not self.settings.get("sound")
         self.planner = Planner(module_root(self.manifest.id), self.i18n, **extra)
         self.planner.take_old_notes(old_notes)
-        self.notice = Notice({"theme": self.theme, "i18n": self.i18n, "planner": self.planner})  # used when Nuntium is not there
+        self.notice = Notice({"theme": self.theme, "i18n": self.i18n, "planner": self.planner, "settings": self.settings})  # used when Nuntium is not there
         self._cards = None  # Nuntium's cards while one of ours is shown on them
         self.planner.finished.connect(self._finished)
         self.planner.silenced.connect(self._silenced)
@@ -53,13 +54,13 @@ class Kalendium(Module):
             cards.acted.connect(self._acted)
             self._cards = cards
         cards.show(CARD, {"text": text, "glyph": "時", "busy": self.planner.ringing, "actions": [
-            {"id": "snooze", "label": self.i18n.text("snooze")}, {"id": "ok", "label": self.i18n.text("ok"), "strong": True}]})
+            {"id": "snooze", "label": self.i18n.text("snooze_n", n=self.settings.get("snooze"))}, {"id": "ok", "label": self.i18n.text("ok"), "strong": True}]})
 
     def _acted(self, key: str, action: str) -> None:
         if key != CARD:
             return
         if action == "snooze":
-            self.planner.snooze(SNOOZE)
+            self.planner.snooze(self.settings.get("snooze") * 60)
         else:
             self.planner.silence()
 

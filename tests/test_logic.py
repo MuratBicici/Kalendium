@@ -122,6 +122,21 @@ def test_snooze_starts_five_more_minutes(tmp_path):
     assert gone == [1] and not p.ringing and p.remaining() == 300 and p.timer["ends"]
 
 
+def test_a_silent_timer_still_says_it_is_up(tmp_path):
+    clock, sound, up, silent = Clock(), Sound(), [], [True]
+    p = Planner(tmp_path, I18N, now=clock, sound=sound, silent=lambda: silent[0])
+    p.finished.connect(up.append)
+    for played in (0, 1):
+        p.setTimer(60)
+        p.toggleTimer()
+        clock.at += 61
+        p.check()
+        assert p.ringing and sound.played == played
+        p.silence()
+        silent[0] = False
+    assert up == ["1 minutes are up"] * 2
+
+
 def test_the_timer_and_the_stopwatch_go_on_after_a_restart(tmp_path):
     clock = Clock()
     p = planner(tmp_path, clock)
@@ -169,7 +184,8 @@ def test_every_text_exists_in_every_language():
     assert all(set(texts) == keys for texts in languages.values())
     qml = "".join(p.read_text(encoding="utf-8") for p in (HERE / "qml").glob("*.qml"))
     python = (HERE / "planner.py").read_text(encoding="utf-8")
-    unused = {k for k in keys - {"_name", "tray_open"} if f"t.{k}" not in qml and f'"{k}"' not in python}
+    chosen = {"monday", "sunday", "clock_full", "clock_date", "clock_time"}  # looked up by the choice
+    unused = {k for k in keys - {"_name", "tray_open"} - chosen if f"t.{k}" not in qml and f'"{k}"' not in python}
     assert unused == set()
 
 

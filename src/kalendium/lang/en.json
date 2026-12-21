@@ -17,7 +17,21 @@
   "add_note": "Add a note to this day…",
   "timer_done": "{minutes} minutes are up",
   "timer_done_away": "The {minutes}-minute timer ended while you were away ({time})",
-  "snooze": "+5 min",
   "ok": "OK",
-  "tray_open": "Open"
+  "tray_open": "Open",
+  "calendar": "Calendar",
+  "week_start": "The week starts on",
+  "monday": "Monday",
+  "sunday": "Sunday",
+  "bar_clock": "On Corium's bar",
+  "clock_full": "Day, date, time",
+  "clock_date": "Date, time",
+  "clock_time": "Time",
+  "clock_seconds": "Seconds",
+  "timer_settings": "Timer",
+  "timer_sound": "Sound when it is up",
+  "timer_sound_hint": "The card comes either way.",
+  "snooze_for": "The card's button adds",
+  "minutes_n": "{n} min",
+  "snooze_n": "+{n} min"
 }

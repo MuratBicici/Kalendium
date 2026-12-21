@@ -73,10 +73,10 @@ class Planner(QObject):
     finished = Signal(str)  # the timer is up: what the notice says
     silenced = Signal()
 
-    def __init__(self, folder: Path, i18n, now=time.time, sound=None) -> None:
+    def __init__(self, folder: Path, i18n, now=time.time, sound=None, silent=lambda: False) -> None:
         super().__init__()
         self._notes_file, self._clock_file = folder / "notes.json", folder / "timer.json"
-        self._i18n, self._now, self._sound = i18n, now, sound or Sound()
+        self._i18n, self._now, self._sound, self._silent = i18n, now, sound or Sound(), silent
         self._notes = clean_notes(read_json(self._notes_file, {}))
         saved = read_json(self._clock_file, {})
         self._timer = {"total": 300.0, "ends": 0.0, "left": 300.0, **saved.get("timer", {})}
@@ -168,7 +168,8 @@ class Planner(QObject):
             return
         self._ringing = True
         self.ringingChanged.emit()
-        self._sound.play()
+        if not self._silent():
+            self._sound.play()
         self._quiet.start()
         self.finished.emit(self._i18n.text("timer_done", minutes=minutes))
 

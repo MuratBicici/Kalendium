@@ -17,7 +17,21 @@
   "add_note": "Bu güne not ekle…",
   "timer_done": "{minutes} dakika doldu",
   "timer_done_away": "{minutes} dakikalık sayaç sen yokken doldu ({time})",
-  "snooze": "+5 dk",
   "ok": "Tamam",
-  "tray_open": "Aç"
+  "tray_open": "Aç",
+  "calendar": "Takvim",
+  "week_start": "Haftanın ilk günü",
+  "monday": "Pazartesi",
+  "sunday": "Pazar",
+  "bar_clock": "Corium'un çubuğunda",
+  "clock_full": "Gün, tarih, saat",
+  "clock_date": "Tarih, saat",
+  "clock_time": "Yalnızca saat",
+  "clock_seconds": "Saniyeler",
+  "timer_settings": "Sayaç",
+  "timer_sound": "Süre dolunca ses",
+  "timer_sound_hint": "Kart her durumda görünür.",
+  "snooze_for": "Karttaki düğme ne kadar eklesin",
+  "minutes_n": "{n} dk",
+  "snooze_n": "+{n} dk"
 }

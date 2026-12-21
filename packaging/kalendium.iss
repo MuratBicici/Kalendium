@@ -1,6 +1,6 @@
-; iscc /DVersion=0.1.0 packaging\kalendium.iss   (after PyInstaller)
+; iscc /DVersion=0.2.0 packaging\kalendium.iss   (after PyInstaller)
 #ifndef Version
-  #define Version "0.1.0"
+  #define Version "0.2.0"
 #endif
 
 [Setup]
@@ -37,7 +37,11 @@ Source: "..\dist\Kalendium\*"; DestDir: "{app}"; Flags: recursesubdirs ignorever
 Name: "{autoprograms}\Kalendium"; Filename: "{app}\Kalendium.exe"
 
 [Run]
+; Known to the other ium programs from now on, also when it is never started on its own (Corium runs it inside itself)
+Filename: "{app}\Kalendium.exe"; Parameters: "--register"; Flags: runhidden waituntilterminated
 Filename: "{app}\Kalendium.exe"; Description: "{cm:LaunchProgram,Kalendium}"; Flags: nowait postinstall skipifsilent
+; A silent update: what was running runs again
+Filename: "{app}\Kalendium.exe"; Parameters: "--wait"; Flags: nowait; Check: WasRunning
 
 [UninstallRun]
 Filename: "{app}\Kalendium.exe"; Parameters: "--quit"; RunOnceId: "Quit"; Flags: skipifdoesntexist
@@ -46,8 +50,24 @@ Filename: "{app}\Kalendium.exe"; Parameters: "--quit"; RunOnceId: "Quit"; Flags:
 ; The settings stay, the copies of the program icons go
 Type: filesandordirs; Name: "{localappdata}\ium\kalendium\icons"
 Type: files; Name: "{localappdata}\ium\modules\kalendium.json"
+Type: filesandordirs; Name: "{localappdata}\ium\packs\kalendium"
+Type: filesandordirs; Name: "{app}\_internal"
 
 [Code]
+var
+  Running: Boolean;
+
+function WasRunning(): Boolean;
+begin
+  if Running then
+  begin
+    Sleep(2000);  // Corium, if it ran the module, takes it back when it is registered; then no copy of its own is started
+    if FileExists(ExpandConstant('{localappdata}\ium\kalendium\running.lock')) then
+      Running := False;
+  end;
+  Result := Running;
+end;
+
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 begin
   if Step = usPostUninstall then
@@ -60,6 +80,7 @@ var
 begin
   if FileExists(ExpandConstant('{app}\Kalendium.exe')) then
   begin
+    Running := WizardSilent and FileExists(ExpandConstant('{localappdata}\ium\kalendium\running.lock'));
     Exec(ExpandConstant('{app}\Kalendium.exe'), '--quit', '', SW_HIDE, ewWaitUntilTerminated, Code);
     Sleep(1500);
   end;

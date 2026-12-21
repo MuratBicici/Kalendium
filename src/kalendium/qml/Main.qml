@@ -9,6 +9,8 @@ Item {
     readonly property var locale: Qt.locale(i18n.language)
     property bool fromBottom: false
     property string panel: ""                 // "" or "settings"
+    readonly property int weekStart: settings.values.week_start === "sunday" ? 0 : 1
+    function weekend(column) { return (column + weekStart) % 7 % 6 === 0 }  // Saturday is 6, Sunday 0
     property bool active: false
     property real shown: 0
     property real arrival: 0
@@ -311,7 +313,7 @@ Item {
                         Label {
                             required property int index
                             width: page.width / 7; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 12
-                            text: root.locale.dayName((index + 1) % 7, Locale.ShortFormat); color: index > 4 ? root.c.accent2 : root.c.muted
+                            text: root.locale.dayName((index + root.weekStart) % 7, Locale.ShortFormat); color: root.weekend(index) ? root.c.accent2 : root.c.muted
                         }
                     }
                 }
@@ -337,7 +339,7 @@ Item {
                         required property int index
                         readonly property int year: 1970 + Math.floor(index / 12)
                         readonly property int number: index % 12
-                        readonly property int blank: (new Date(year, number, 1).getDay() + 6) % 7  // weeks start on Monday
+                        readonly property int blank: (new Date(year, number, 1).getDay() + 7 - root.weekStart) % 7
                         width: months.width; height: months.height; columns: 7
                         opacity: Math.max(0, 1 - Math.abs(y - months.contentY) / (height * 0.8))
                         Repeater {
@@ -364,7 +366,7 @@ Item {
                                 }
                                 Label {
                                     anchors.centerIn: parent; text: day.date.getDate(); font.pixelSize: 15; opacity: day.inside ? 1 : 0.28
-                                    color: day.isToday && day.inside ? root.c.base : day.index % 7 > 4 ? root.c.accent2 : root.c.text
+                                    color: day.isToday && day.inside ? root.c.base : root.weekend(day.index) ? root.c.accent2 : root.c.text
                                 }
                                 Row {
                                     anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 6 }
@@ -436,16 +438,25 @@ Item {
             }
 
             // --- settings ---
-            Column {
-                anchors.fill: parent; spacing: 14
+            SettingsPage {
+                id: settingsPage
+                objectName: "settingsPage"
+                anchors.fill: parent; settingsCorner: 16
                 opacity: root.panel ? 1 : 0; visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 160 } }
-                Item {
-                    width: parent.width; height: 38
-                    Button { objectName: "backButton"; path: root.paths.previous; onPressed: { root.panel = ""; root.forceActiveFocus() } }
-                    Label { x: 50; anchors.verticalCenter: parent.verticalCenter; text: root.t.settings; font { pixelSize: 21; weight: Font.Bold } }
+                onBack: { root.panel = ""; root.forceActiveFocus() }
+                backButton: Button { path: root.paths.previous; onPressed: settingsPage.back() }
+                SettingsGroup {
+                    title: root.t.calendar
+                    SettingChoice { key: "week_start"; text: root.t.week_start; options: ["monday", "sunday"].map(d => ({ id: d, name: root.t[d] })) }
+                    SettingChoice { visible: system.hosted; key: "clock"; text: root.t.bar_clock; options: ["full", "date", "time"].map(k => ({ id: k, name: root.t["clock_" + k] })) }
+                    SettingSwitch { visible: system.hosted; key: "seconds"; text: root.t.clock_seconds }
                 }
-                GeneralSettings { width: parent.width }
+                SettingsGroup {
+                    title: root.t.timer_settings
+                    SettingSwitch { key: "sound"; text: root.t.timer_sound; hint: root.t.timer_sound_hint }
+                    SettingChoice { key: "snooze"; text: root.t.snooze_for; options: [1, 5, 10, 15].map(n => ({ id: n, name: root.t.minutes_n.replace("{n}", n) })) }
+                }
             }
         }
     }

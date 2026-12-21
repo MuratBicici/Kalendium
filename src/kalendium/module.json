@@ -1,8 +1,9 @@
 {
   "id": "kalendium",
   "name": "Kalendium",
-  "version": "0.1.0",
-  "engine": "0.2.2",
+  "version": "0.2.0",
+  "engine": "0.3.0",
+  "update": "MuratBicici/Kalendium",
   "icon": "icon.png",
   "summary": { "en": "Months, notes for each day, a timer and a stopwatch", "tr": "Aylar, her güne notlar, sayaç ve kronometre" },
   "commands": ["show", "here", "settings"],

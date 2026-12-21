@@ -1,5 +1,3 @@
-import sys
+from iumkit.launch import main
 
-from kalendium.main import main
-
-sys.exit(main())
+main("kalendium")
