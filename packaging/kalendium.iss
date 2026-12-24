@@ -1,6 +1,6 @@
-; iscc /DVersion=0.2.3 packaging\kalendium.iss   (after PyInstaller)
+; iscc /DVersion=0.2.4 packaging\kalendium.iss   (after PyInstaller)
 #ifndef Version
-  #define Version "0.2.3"
+  #define Version "0.2.4"
 #endif
 
 [Setup]
