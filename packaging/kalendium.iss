@@ -43,9 +43,6 @@ Filename: "{app}\Kalendium.exe"; Description: "{cm:LaunchProgram,Kalendium}"; Fl
 ; A silent update: what was running runs again
 Filename: "{app}\Kalendium.exe"; Parameters: "--wait"; Flags: nowait; Check: WasRunning
 
-[UninstallRun]
-Filename: "{app}\Kalendium.exe"; Parameters: "--quit"; RunOnceId: "Quit"; Flags: skipifdoesntexist
-
 [UninstallDelete]
 ; The settings stay, the copies of the program icons go
 Type: filesandordirs; Name: "{localappdata}\ium\kalendium\icons"
@@ -54,6 +51,26 @@ Type: filesandordirs; Name: "{app}\_internal"
 [Code]
 var
   Running: Boolean;
+
+procedure Quit();  // and wait until Windows lets the program's file go: what still runs cannot be replaced or deleted
+var
+  Code, Tries: Integer;
+  Taken: TFileStream;
+begin
+  if not FileExists(ExpandConstant('{app}\Kalendium.exe')) then
+    Exit;
+  Exec(ExpandConstant('{app}\Kalendium.exe'), '--quit', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  for Tries := 1 to 80 do
+  begin
+    Sleep(250);
+    try
+      Taken := TFileStream.Create(ExpandConstant('{app}\Kalendium.exe'), fmOpenReadWrite);
+      Taken.Free;
+      Exit;
+    except
+    end;
+  end;
+end;
 
 function WasRunning(): Boolean;
 begin
@@ -70,6 +87,8 @@ procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
   Packs: String;
 begin
+  if Step = usUninstall then
+    Quit();
   if Step = usPostUninstall then
   begin
     RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Kalendium');
@@ -83,14 +102,8 @@ begin
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
-var
-  Code: Integer;
 begin
-  if FileExists(ExpandConstant('{app}\Kalendium.exe')) then
-  begin
-    Running := WizardSilent and FileExists(ExpandConstant('{localappdata}\ium\kalendium\running.lock'));
-    Exec(ExpandConstant('{app}\Kalendium.exe'), '--quit', '', SW_HIDE, ewWaitUntilTerminated, Code);
-    Sleep(1500);
-  end;
+  Running := WizardSilent and FileExists(ExpandConstant('{app}\Kalendium.exe')) and FileExists(ExpandConstant('{localappdata}\ium\kalendium\running.lock'));
+  Quit();
   Result := '';
 end;
