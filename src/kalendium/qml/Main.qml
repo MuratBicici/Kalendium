@@ -62,13 +62,11 @@ Item {
     Timer { interval: 250; repeat: true; running: root.active; onTriggered: root.tick() }
 
     // A line drawing from a path, as SVG: sharp at every scale
-    component Glyph: Image {
+    component Glyph: Crisp {
         property string path
         property color ink: root.c.text
-        property real size: 16
-        width: size; height: size
-        sourceSize: Qt.size(Math.ceil(size * Screen.devicePixelRatio), Math.ceil(size * Screen.devicePixelRatio))
-        source: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + path
+        size: 16
+        source: !path ? "" : "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + path
             + '" fill="none" stroke="' + String(Qt.rgba(ink.r, ink.g, ink.b, 1)) + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     }
     component Button: Rectangle {
@@ -100,7 +98,7 @@ Item {
         id: card
         objectName: "card"
         x: 10; width: parent.width - 20; height: parent.height - 12
-        y: root.fromBottom ? 6 + (1 - root.shown) * 46 : 6 - (1 - root.shown) * 46
+        y: root.fromBottom ? 4 + (1 - root.shown) * 46 : 8 - (1 - root.shown) * 46
         opacity: Math.min(1, root.shown * 1.3); scale: 0.94 + 0.06 * root.shown
         transformOrigin: root.fromBottom ? Item.Bottom : Item.Top
         radius: 30; color: root.c.base; border { width: 1; color: root.c.border }
@@ -110,16 +108,16 @@ Item {
         Rectangle {
             id: side
             x: 14; y: 14; width: 284; height: parent.height - 28; radius: 22
-            transform: Translate { x: -root.late(0) * 60 }
+            transform: Translate { x: -root.late(0) * 13 }  // not past the card's edge
             opacity: 1 - root.late(0)
             gradient: Gradient {
                 GradientStop { position: 0; color: Qt.tint(root.c.surface, root.faded(root.c.accent, 0.20)) }
                 GradientStop { position: 0.55; color: root.c.surface }
             }
             Text {
-                anchors { right: parent.right; rightMargin: 14; top: parent.top; topMargin: 4 }
-                text: "日月火水木金土".charAt(root.now.getDay()); color: root.faded(root.c.accent, 0.16)
-                font { family: "Yu Gothic UI"; pixelSize: 88; weight: Font.Bold }
+                anchors { right: parent.right; rightMargin: 14; top: parent.top; topMargin: 8 }
+                text: "日月火水木金土".charAt(root.now.getDay()); color: root.faded(root.c.accent, 0.30)  // beside the clock, not under it
+                font { family: "Yu Gothic UI"; pixelSize: 54; weight: Font.Bold }
             }
             Label { id: clock; objectName: "clock"; x: 20; y: 12; text: Qt.formatTime(root.now, "HH:mm"); font { pixelSize: 62; weight: Font.Bold } }
             Label { anchors { left: clock.right; leftMargin: 6; baseline: clock.baseline } text: Qt.formatTime(root.now, "ss"); font.pixelSize: 20; color: root.c.accent }
@@ -255,7 +253,9 @@ Item {
                     Label { id: bigTime; text: root.span(watch.elapsed); font { pixelSize: 52; weight: Font.Bold } }
                     Label { anchors.baseline: bigTime.baseline; width: 34; text: "." + root.two(watch.elapsed * 100 % 100); font.pixelSize: 22; color: root.c.accent }
                 }
+                Edges { flick: laps; ground: root.c.surface; depth: 24 }
                 ListView {
+                    id: laps
                     anchors { top: big.bottom; topMargin: 8; bottom: watchButtons.top; bottomMargin: 12; left: parent.left; right: parent.right; leftMargin: 22; rightMargin: 22 }
                     clip: true; model: watch.k.laps; boundsBehavior: Flickable.StopAtBounds
                     delegate: Item {
@@ -289,7 +289,7 @@ Item {
         Item {
             id: page
             anchors { left: side.right; leftMargin: 22; right: parent.right; rightMargin: 22; top: parent.top; topMargin: 18; bottom: parent.bottom; bottomMargin: 18 }
-            transform: Translate { x: root.late(1) * 60 }
+            transform: Translate { x: root.late(1) * 21 }
             opacity: 1 - root.late(1)
             readonly property date month: new Date(1970 + Math.floor(months.currentIndex / 12), months.currentIndex % 12, 1)
 
@@ -397,7 +397,9 @@ Item {
                     Label { id: notesTitle; x: 18; y: 11; text: root.chosenDay.toLocaleDateString(root.locale, "d MMMM dddd"); font.pixelSize: 13; color: root.c.accent }
                     Label { objectName: "away"; anchors { left: notesTitle.right; leftMargin: 6; baseline: notesTitle.baseline } dim: true; font.pixelSize: 13; text: "· " + root.away(root.chosenDay) }
                     Label { anchors { right: parent.right; rightMargin: 18; baseline: notesTitle.baseline } visible: notes.list.length === 0; dim: true; text: root.t.no_notes }
+                    Edges { flick: noteList; ground: root.c.surface; depth: 18 }
                     ListView {
+                        id: noteList
                         anchors { top: notesTitle.bottom; topMargin: 5; left: parent.left; right: parent.right; leftMargin: 18; rightMargin: 10; bottom: box.top; bottomMargin: 6 }
                         clip: true; model: notes.list; boundsBehavior: Flickable.StopAtBounds
                         delegate: Item {
@@ -450,7 +452,6 @@ Item {
                 opacity: root.panel ? 1 : 0; visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 160 } }
                 onBack: { root.panel = ""; root.forceActiveFocus() }
-                backButton: Button { path: root.paths.previous; onPressed: settingsPage.back() }
                 SettingsGroup {
                     title: root.t.calendar
                     SettingChoice { key: "week_start"; text: root.t.week_start; options: ["monday", "sunday"].map(d => ({ id: d, name: root.t[d] })) }

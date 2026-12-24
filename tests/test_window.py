@@ -20,6 +20,8 @@ def test_the_window_and_the_notice(tmp_path):
         warnings = []
         qInstallMessageHandler(lambda kind, where, text: warnings.append(text))
         from iumkit.theme import Theme
+        import iumkit.outside
+        iumkit.outside.OutsideClicks.start = lambda self: None  # it reads the real mouse: a click on the real screen would close this window
         from kalendium.main import Kalendium
 
         class Host:

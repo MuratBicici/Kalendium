@@ -27,7 +27,8 @@ Item {
             visible: width > 0.5
             width: clock.counting || planner.ringing ? count.implicitWidth + 14 : 0
             height: 20; radius: 10; clip: true
-            color: Qt.rgba(theme.colors.accent.r, theme.colors.accent.g, theme.colors.accent.b, planner.ringing ? 0.9 : 0.22)
+            readonly property color tint: theme.colors.accent  // the theme's colours come as text: made a colour here, or it draws black
+            color: Qt.rgba(tint.r, tint.g, tint.b, planner.ringing ? 0.9 : 0.22)
             Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
             SequentialAnimation on opacity {
                 running: planner.ringing; loops: Animation.Infinite
