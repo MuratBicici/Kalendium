@@ -72,6 +72,7 @@ Item {
     component Button: Rectangle {
         id: button
         property string path: ""
+        property string icon: ""              // one of the engine's, as in every other module
         property string text: ""
         property bool strong: false
         property color plain: root.c.surface
@@ -83,14 +84,14 @@ Item {
         Behavior on radius { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: 160 } }
         Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
-        Label { id: label; anchors.centerIn: parent; visible: !button.path; text: button.text; font.pixelSize: 13; color: button.strong ? root.c.base : root.c.text }
+        Label { id: label; anchors.centerIn: parent; visible: !button.path && !button.icon; text: button.text; font.pixelSize: 13; color: button.strong ? root.c.base : root.c.text }
         Glyph { anchors.centerIn: parent; visible: button.path !== ""; path: button.path; ink: button.strong ? root.c.base : root.c.text }
-        MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { root.forceActiveFocus(); button.pressed() } }
+        Icon { id: sign; anchors { centerIn: parent; alignWhenCentered: false } visible: name !== ""; name: button.icon; size: 18; color: button.strong ? root.c.base : root.c.text }
+        MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { root.forceActiveFocus(); button.pressed() } onContainsMouseChanged: if (button.icon) sign.turn(containsMouse) }
     }
     readonly property var paths: ({
         previous: "M14.5 5 L8 12 L14.5 19", next: "M9.5 5 L16 12 L9.5 19", plus: "M12 5 V19 M5 12 H19", close: "M7 7 L17 17 M17 7 L7 17",
-        reset: "M5.5 13 A7 7 0 1 0 7.5 7 M5 4.5 V9 H9.5",
-        settings: "M4 7 H13 M19 7 H20 M4 17 H5 M11 17 H20 M19 7 A3 3 0 1 1 13 7 A3 3 0 1 1 19 7 M11 17 A3 3 0 1 1 5 17 A3 3 0 1 1 11 17"
+        reset: "M5.5 13 A7 7 0 1 0 7.5 7 M5 4.5 V9 H9.5"
     })
 
     MouseArea { anchors.fill: parent; onClicked: root.dismiss() }
@@ -307,7 +308,7 @@ Item {
                     Button { text: root.t.today; visible: months.currentIndex !== root.monthIndex(root.today) || root.chosen !== root.key(root.today); onPressed: root.goToday() }
                     Button { objectName: "previousMonth"; path: root.paths.previous; onPressed: months.decrementCurrentIndex() }
                     Button { objectName: "nextMonth"; path: root.paths.next; onPressed: months.incrementCurrentIndex() }
-                    Button { objectName: "settingsButton"; path: root.paths.settings; onPressed: root.panel = "settings" }
+                    Button { objectName: "settingsButton"; icon: "settings"; onPressed: root.panel = "settings" }
                 }
                 Row {
                     id: dayNames
